@@ -207,7 +207,6 @@ int main() {
             their_descriptor_updated = false;
         }
         if (tick) {
-            debug_tick = true;
             bool gpio_state_changed = read_gpio(time_us_64());
             if (gpio_state_changed) {
                 activity_led_on();
