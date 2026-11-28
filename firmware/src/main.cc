@@ -306,11 +306,11 @@ int main() {
         }
         
 #ifdef PICO_DEFAULT_LED_PIN
-        uint32_t ms = (time_us_64() / 1000) % 2500;
+        uint32_t ms = (time_us_64() / 1000) % 10000;
         
         bool led_on =
-            (ms < blink_count * 200) &&
-            ((ms % 200) < 100);
+            (ms < blink_count * 1000) &&
+            ((ms % 1000) < 500);
         
         gpio_put(PICO_DEFAULT_LED_PIN, led_on);
 #endif
