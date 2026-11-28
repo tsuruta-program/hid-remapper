@@ -275,7 +275,7 @@ int main() {
 
         //activity_led_off_maybe();
         
-        int blink_count = 0;
+        uint32_t blink_count = 0;
         
         if (!tud_mounted()) {
             debug_ready = false;
@@ -305,6 +305,7 @@ int main() {
             }
         }
         
+#ifdef PICO_DEFAULT_LED_PIN
         uint32_t ms = (time_us_64() / 1000) % 2500;
         
         bool led_on =
@@ -312,6 +313,7 @@ int main() {
             ((ms % 200) < 100);
         
         gpio_put(PICO_DEFAULT_LED_PIN, led_on);
+#endif
 
     }
 
