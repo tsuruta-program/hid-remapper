@@ -17,6 +17,10 @@ const uint8_t our_report_descriptor_kb_mouse[] = {
     0x05, 0x07,        //   Usage Page (Kbrd/Keypad)
     0x19, 0xE0,        //   Usage Minimum (0xE0)
     0x29, 0xE7,        //   Usage Maximum (0xE7)
+
+    0x15, 0x00, // Logical Minimum (追加)
+    0x25, 0x01, // Logical Maximum (追加)
+
     0x75, 0x01,        //   Report Size (1)
     0x95, 0x08,        //   Report Count (8)
     0x81, 0x02,        //   Input (Data,Var,Abs,No Wrap,Linear,Preferred State,No Null Position)
