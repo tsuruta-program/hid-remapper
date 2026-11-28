@@ -55,23 +55,6 @@ mutex_t mutexes[(uint8_t) MutexId::N];
 uint16_t prev_adc_state[NADCS] = { 0 };
 #endif
 
-static bool debug_ready = false;
-static bool debug_submitted = false;
-static bool debug_completed = false;
-static bool debug_tick = false;
-static bool debug_input = false;
-static bool debug_attempted = false;
-
-void tud_hid_report_complete_cb(
-    uint8_t instance,
-    uint8_t const* report,
-    uint16_t len)
-{
-    if (instance == 0) {
-        debug_completed = true;
-    }
-}
-
 void print_stats_maybe() {
     uint64_t now = time_us_64();
     if (now > next_print) {
@@ -92,15 +75,7 @@ bool do_send_report(uint8_t interface, const uint8_t* report_with_id, uint8_t le
         our_descriptor->should_cause_wakeup(report_with_id[0], report_with_id + 1, len - 1)) {
         tud_remote_wakeup();
     } else {
-        //tud_hid_n_report(interface, report_with_id[0], report_with_id + 1, len - 1);
-
-        if (interface == 0) {
-            debug_attempted = true;
-        }
-        bool result = tud_hid_n_report(interface, report_with_id[0], report_with_id + 1, len - 1);
-        if (interface == 0 && result) {
-            debug_submitted = true;
-        }        
+        tud_hid_n_report(interface, report_with_id[0], report_with_id + 1, len - 1);
     }
     return true;  // XXX?
 }
@@ -225,8 +200,7 @@ int main() {
         bool new_report;
         read_report(&new_report, &tick);
         if (new_report) {
-            //activity_led_on();
-            debug_input = true;
+            activity_led_on();
         }
         if (their_descriptor_updated) {
             update_their_descriptor_derivates();
@@ -236,7 +210,7 @@ int main() {
             debug_tick = true;
             bool gpio_state_changed = read_gpio(time_us_64());
             if (gpio_state_changed) {
-                //activity_led_on();
+                activity_led_on();
             }
 #ifdef ADC_ENABLED
             read_adc();
@@ -282,60 +256,7 @@ int main() {
 
         print_stats_maybe();
 
-        //activity_led_off_maybe();
-        
-        uint32_t blink_count = 0;
-        
-        if (!tud_mounted()) {
-            debug_ready = false;
-            debug_submitted = false;
-            debug_completed = false;
-            debug_tick = false;
-            debug_input = false;
-            debug_attempted = false;
-        
-            blink_count = 1;
-        }
-        else if (tud_suspended()) {
-            blink_count = 2;
-        }
-        else {
-            if (tud_hid_n_ready(0)) {
-                debug_ready = true;
-            }
-        
-            if (debug_completed) {
-                blink_count = 9;
-            }
-            else if (debug_submitted) {
-                blink_count = 8;
-            }
-            else if (debug_attempted) {
-                blink_count = 7;
-            }
-            else if (!debug_ready) {
-                blink_count = 3;
-            }
-            else if (!debug_tick) {
-                blink_count = 4;
-            }
-            else if (!debug_input) {
-                blink_count = 5;
-            }
-            else {
-                blink_count = 6;
-            }
-        }
-        
-        #ifdef PICO_DEFAULT_LED_PIN
-            uint32_t ms = (time_us_64() / 1000) % 15000;
-        
-            bool led_on =
-                (ms < blink_count * 1000) &&
-                ((ms % 1000) < 500);
-        
-            gpio_put(PICO_DEFAULT_LED_PIN, led_on);
-        #endif
+        activity_led_off_maybe();
     }
 
     return 0;
