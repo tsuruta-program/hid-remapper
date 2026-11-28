@@ -233,7 +233,7 @@ void tud_mount_cb() {
     tud_sof_cb_enable(true);
     reset_resolution_multiplier();
     if (boot_protocol_keyboard) {
-        boot_protocol_keyboard = true;
+        boot_protocol_keyboard = false;
         boot_protocol_updated = true;
     }
 }
